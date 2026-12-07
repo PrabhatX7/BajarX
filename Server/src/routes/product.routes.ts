@@ -3,6 +3,7 @@ import { AppDataSource } from "../config/data-source.js";
 import { Product } from "../entities/Product.js";
 import { Category } from "../entities/Category.js";
 import { requireAuth, requireAdmin } from "../middlewares/auth.js";
+import { Brackets } from "typeorm";
 
 const router = Router();
 
@@ -64,7 +65,8 @@ const sortMap: Record<string, [string, "ASC" | "DESC"]> = {
 // PUBLIC: list products (search, filter, sort, pagination)
 router.get("/", async (req, res) => {
   const search = String(req.query.search ?? "").trim();
-  const category = String(req.query.category ?? "").trim();
+  const categoryId = Number(req.query.categoryId);
+  const categorySlug = String(req.query.category ?? "").trim();
   const sort = String(req.query.sort ?? "newest");
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 12));
@@ -74,8 +76,22 @@ router.get("/", async (req, res) => {
     .leftJoinAndSelect("product.category", "category");
 
   if (search) {
-    qb.andWhere("category.slug = :category", { category });
+    qb.andWhere(
+      new Brackets((q) => {
+        q.where("product.name LIKE :search", { search: `%${search}%` }).orWhere(
+          "product.description LIKE :search",
+          { search: `%${search}%` },
+        );
+      }),
+    );
   }
+
+  if (Number.isInteger(categoryId) && categoryId > 0) {
+    qb.andWhere("category.id = :categoryId", { categoryId });
+  } else if (categorySlug) {
+    qb.andWhere("category.slug = :categorySlug", { categorySlug });
+  }
+
   const [sortColumn, sortOrder] = sortMap[sort] ?? sortMap.newest;
   qb.orderBy(sortColumn, sortOrder)
     .addOrderBy("product.id", "DESC")
@@ -89,7 +105,7 @@ router.get("/", async (req, res) => {
     page,
     limit,
     total,
-    totalpages: Math.ceil(total / limit),
+    totalPages: Math.ceil(total / limit),
   });
 });
 

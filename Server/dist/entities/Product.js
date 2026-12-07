@@ -7,7 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, } from "typeorm";
 import { Category } from "./Category.js";
 import { decimalTransformer } from "./transformers.js";
 let Product = class Product {
@@ -16,9 +16,9 @@ let Product = class Product {
     description;
     price;
     stock;
-    imageURL;
+    imageUrl;
     category;
-    createdAT;
+    createdAt;
     updatedAt;
 };
 __decorate([
@@ -34,7 +34,12 @@ __decorate([
     __metadata("design:type", String)
 ], Product.prototype, "description", void 0);
 __decorate([
-    Column({ type: "decimal", precision: 10, scale: 2, transformer: decimalTransformer }),
+    Column({
+        type: "decimal",
+        precision: 10,
+        scale: 2,
+        transformer: decimalTransformer,
+    }),
     __metadata("design:type", Number)
 ], Product.prototype, "price", void 0);
 __decorate([
@@ -42,17 +47,20 @@ __decorate([
     __metadata("design:type", Number)
 ], Product.prototype, "stock", void 0);
 __decorate([
-    Column({ type: "varchar", length: 500, nullable: true }),
+    Column({ name: "imageURL", type: "varchar", length: 500, nullable: true }),
     __metadata("design:type", Object)
-], Product.prototype, "imageURL", void 0);
+], Product.prototype, "imageUrl", void 0);
 __decorate([
-    ManyToOne(() => Category, (category) => category.products, { onDelete: "SET NULL", nullable: true }),
+    ManyToOne(() => Category, (category) => category.products, {
+        onDelete: "SET NULL",
+        nullable: true,
+    }),
     __metadata("design:type", Object)
 ], Product.prototype, "category", void 0);
 __decorate([
-    CreateDateColumn(),
+    CreateDateColumn({ name: "createdAT" }),
     __metadata("design:type", Date)
-], Product.prototype, "createdAT", void 0);
+], Product.prototype, "createdAt", void 0);
 __decorate([
     UpdateDateColumn(),
     __metadata("design:type", Date)
