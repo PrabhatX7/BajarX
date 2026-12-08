@@ -1,0 +1,61 @@
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const NO_REFRESH_PATHS = [
+  "/auth/admin/login",
+  "/auth/admin/verify-2fa",
+  "/auth/google",
+  "/auth/refresh",
+];
+
+let refreshing: Promise<boolean> | null = null;
+
+const refreshSession = (): Promise<boolean> => {
+  if (!refreshing) {
+    refreshing = fetch("/api/auth/refresh", {
+      method: "POST",
+      credentials: "include",
+    })
+      .then((res) => res.ok)
+      .catch(() => false)
+      .finally(() => {
+        refreshing = null;
+      });
+  }
+  return refreshing;
+};
+
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const isFormData = options.body instanceof FormData;
+
+  const send = () =>
+    fetch(`/api${path}`, {
+      ...options,
+      credentials: "include",
+      headers: {
+        ...(options.body && !isFormData ? { "Content-Type": "application/json" } : {}),
+        ...options.headers,
+      },
+    });
+
+  let res = await send();
+
+  if (res.status === 401 && !NO_REFRESH_PATHS.includes(path)) {
+    const refreshed = await refreshSession();
+    if (refreshed) {
+      res = await send();
+    }
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new ApiError(res.status, data?.message ?? "Something went wrong");
+  }
+  return data as T;
+}
