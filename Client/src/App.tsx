@@ -11,6 +11,11 @@ import AdminLayout from "./pages/admin/AdminLayout";
 import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import AdminProductFormPage from "./pages/admin/AdminProductFormPage";
+import RequireAuth from "./components/RequireAuth";
+import CartPage from "./pages/CartPage";
+import WishlistPage from "./pages/WishlistPage";
+import CheckoutPage from "./pages/CheckoutPage";
+import OrderSuccessPage from "./pages/OrderSuccessPage";
 
 export default function App() {
   return (
@@ -24,6 +29,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
 
+          {/* Admin Only */}
           <Route element={<RequireAdmin />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<Navigate to="products" replace />} />
@@ -32,6 +38,14 @@ export default function App() {
               <Route path="products/:id/edit" element={<AdminProductFormPage />} />
               <Route path="categories" element={<AdminCategoriesPage />} />
             </Route>
+          </Route>
+
+          {/* Any logged in user */}
+          <Route element={<RequireAuth />}>
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/wishlist" element={<WishlistPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/order-success" element={<OrderSuccessPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

@@ -24,7 +24,7 @@ const emptyForm: FormState = {
     imageUrl: "",
 };
 
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const errorMessage = (err: unknown) =>
     err instanceof Error ? err.message : "Something went wrong";
@@ -88,7 +88,7 @@ export default function AdminProductFormPage() {
         if (!file) return;
 
         if (file.size > MAX_IMAGE_BYTES) {
-            setError("Image must be 2 MB or smaller");
+            setError("Image must be 5 MB or smaller");
             input.value = "";
             return;
         }
@@ -262,7 +262,7 @@ export default function AdminProductFormPage() {
                                     Remove image
                                 </button>
                             )}
-                            <p className="text-xs text-gray-500">JPG, PNG or WEBP, up to 2 MB.</p>
+                            <p className="text-xs text-gray-500">JPG, PNG or WEBP, up to 5 MB.</p>
                         </div>
                     </div>
                 </div>

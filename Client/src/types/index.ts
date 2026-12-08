@@ -30,3 +30,15 @@ export interface ProductList {
   total: number;
   totalPages: number;
 }
+
+export interface CartItem {
+  id: number;
+  quantity: number;
+  product: Product;
+}
+
+export interface Cart {
+  items: CartItem[];
+  subtotal: number;
+  itemCount: number;
+}

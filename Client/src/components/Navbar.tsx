@@ -1,11 +1,14 @@
 import { Link, useNavigate } from "react-router-dom";
+import { Heart, ShoppingCart } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useShop } from "../context/ShopContext";
 
 const blackButton =
   "rounded-xl bg-ink px-5 py-2 text-sm font-semibold text-gold shadow-glow transition hover:bg-neutral-800";
 
 export default function Navbar() {
   const { user, loading, logout } = useAuth();
+  const { cart } = useShop();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -34,7 +37,29 @@ export default function Navbar() {
           {!loading &&
             (user ? (
               <>
+                <Link
+                  to="/wishlist"
+                  aria-label="Wishlist"
+                  className="text-gray-800 hover:text-gold-dark"
+                >
+                  <Heart size={20} />
+                </Link>
+
+                <Link
+                  to="/cart"
+                  aria-label="Cart"
+                  className="relative text-gray-800 hover:text-gold-dark"
+                >
+                  <ShoppingCart size={20} />
+                  {cart.itemCount > 0 && (
+                    <span className="absolute -right-2 -top-2 rounded-full bg-ink px-1.5 text-[10px] font-bold text-gold">
+                      {cart.itemCount}
+                    </span>
+                  )}
+                </Link>
+
                 <span className="text-gray-600">Hi, {user.name.split(" ")[0]}</span>
+
                 <button onClick={handleLogout} className={blackButton}>
                   Logout
                 </button>
