@@ -10,6 +10,7 @@ import { Order } from "../entities/Order.js";
 import { OrderItem } from "../entities/OrderItem.js";
 import { Review } from "../entities/Review.js";
 import { RefreshToken } from "../entities/RefreshToken.js";
+import { OtpCode } from "../entities/OtpCode.js";
 export const AppDataSource = new DataSource({
     type: "mysql",
     host: process.env.DB_HOST,
@@ -18,5 +19,5 @@ export const AppDataSource = new DataSource({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     synchronize: true,
-    entities: [User, Category, Product, CartItem, WishlistItem, Order, OrderItem, Review, RefreshToken],
+    entities: [User, Category, Product, CartItem, WishlistItem, Order, OrderItem, Review, RefreshToken, OtpCode],
 });

@@ -23,6 +23,8 @@ export var PaymentStatus;
 (function (PaymentStatus) {
     PaymentStatus["UNPAID"] = "unpaid";
     PaymentStatus["PAID"] = "paid";
+    PaymentStatus["PENDING"] = "pending";
+    PaymentStatus["CANCELLED"] = "cancelled";
     PaymentStatus["FAILED"] = "failed";
 })(PaymentStatus || (PaymentStatus = {}));
 let Order = class Order {
@@ -36,7 +38,7 @@ let Order = class Order {
     shippingAddress;
     phone;
     items;
-    createdAT;
+    createdAt;
 };
 __decorate([
     PrimaryGeneratedColumn(),
@@ -83,7 +85,7 @@ __decorate([
 __decorate([
     CreateDateColumn(),
     __metadata("design:type", Date)
-], Order.prototype, "createdAT", void 0);
+], Order.prototype, "createdAt", void 0);
 Order = __decorate([
     Entity("orders")
 ], Order);

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { AppDataSource } from "../config/data-source.js";
 import { CartItem } from "../entities/CartItem.js";
-import { Order } from "../entities/Order.js";
+import { Order, OrderStatus } from "../entities/Order.js";
 import { OrderItem } from "../entities/OrderItem.js";
 import { Product } from "../entities/Product.js";
 import { requireAuth } from "../middlewares/auth.js";
@@ -11,6 +11,15 @@ router.use(requireAuth);
 
 class CheckoutError extends Error {}
 
+class OrderError extends Error {
+  status: number;
+  constructor(message: string, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+
+// Checkout: turn the cart into an order
 router.post("/", async (req, res) => {
   const shippingAddress = String(req.body.shippingAddress ?? "").trim();
   const phone = String(req.body.phone ?? "").trim();
@@ -80,6 +89,71 @@ router.post("/", async (req, res) => {
   } catch (err) {
     if (err instanceof CheckoutError) {
       res.status(400).json({ message: err.message });
+      return;
+    }
+    throw err;
+  }
+});
+
+// My orders, newest first
+router.get("/", async (req, res) => {
+  const orders = await AppDataSource.getRepository(Order).find({
+    where: { user: { id: req.user!.id } },
+    relations: { items: true },
+    order: { id: "DESC" },
+  });
+  res.json(orders);
+});
+
+// One of my orders, with its items
+router.get("/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ message: "Invalid order id" });
+    return;
+  }
+
+  const order = await AppDataSource.getRepository(Order).findOne({
+    where: { id, user: { id: req.user!.id } },
+    relations: { items: true },
+  });
+  if (!order) {
+    res.status(404).json({ message: "Order not found" });
+    return;
+  }
+  res.json(order);
+});
+
+// Cancel an unpaid order and give its stock back
+router.post("/:id/cancel", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ message: "Invalid order id" });
+    return;
+  }
+
+  try {
+    await AppDataSource.transaction(async (manager) => {
+      const order = await manager.findOne(Order, {
+        where: { id, user: { id: req.user!.id } },
+        relations: { items: { product: true } },
+      });
+      if (!order) throw new OrderError("Order not found", 404);
+      if (order.status !== OrderStatus.PENDING || order.paymentStatus === "paid") {
+        throw new OrderError("This order can no longer be cancelled");
+      }
+
+      for (const item of order.items) {
+        if (item.product) {
+          await manager.increment(Product, { id: item.product.id }, "stock", item.quantity);
+        }
+      }
+      await manager.update(Order, { id: order.id }, { status: OrderStatus.CANCELLED });
+    });
+    res.json({ message: "Order cancelled" });
+  } catch (err) {
+    if (err instanceof OrderError) {
+      res.status(err.status).json({ message: err.message });
       return;
     }
     throw err;

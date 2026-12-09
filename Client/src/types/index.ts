@@ -42,3 +42,64 @@ export interface Cart {
   subtotal: number;
   itemCount: number;
 }
+export type OrderStatus = "pending" | "processing" | "shipped" | "delivered" | "cancelled";
+export type PaymentStatus = "unpaid" | "paid" | "failed";
+
+export interface OrderItem {
+  id: number;
+  productName: string;
+  price: number;
+  quantity: number;
+  product?: Product | null;
+}
+
+export interface Order {
+  id: number;
+  totalAmount: number;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  paymentMethod: string | null;
+  shippingAddress: string;
+  phone: string;
+  createdAt: string;
+  items: OrderItem[];
+}
+
+export interface OrderUser {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface AdminOrderSummary {
+  id: number;
+  totalAmount: number;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  paymentMethod: string | null;
+  createdAt: string;
+  user: OrderUser | null;
+  itemCount: number;
+}
+
+export interface AdminOrderList {
+  orders: AdminOrderSummary[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface AdminOrder extends Order {
+  user: OrderUser | null;
+}
+
+export interface Customer {
+  id: number;
+  name: string;
+  email: string;
+  avatar: string | null;
+  createdAt: string;
+  orderCount: number;
+  totalSpent: number;
+}

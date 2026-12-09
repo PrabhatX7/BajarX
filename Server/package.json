@@ -26,6 +26,7 @@
     "mysql2": "^3.26.1",
     "nodemailer": "^10.6.3",
     "reflect-metadata": "^0.2.2",
+    "stripe": "^23.2.0",
     "typeorm": "^1.1.4"
   },
   "devDependencies": {

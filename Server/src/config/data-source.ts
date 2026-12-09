@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import "dotenv/config";
-import { DataSource, Or } from "typeorm";
+import { DataSource } from "typeorm";
 import { User } from "../entities/User.js";
 import { Category } from "../entities/Category.js";
 import { Product } from "../entities/Product.js";
@@ -10,6 +10,7 @@ import { Order } from "../entities/Order.js";
 import { OrderItem } from "../entities/OrderItem.js";
 import { Review } from "../entities/Review.js";
 import { RefreshToken } from "../entities/RefreshToken.js";
+import { OtpCode } from "../entities/OtpCode.js";
 
 export const AppDataSource = new DataSource({
   type: "mysql",
@@ -19,5 +20,5 @@ export const AppDataSource = new DataSource({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   synchronize: true,
-  entities: [User, Category, Product, CartItem, WishlistItem, Order, OrderItem, Review, RefreshToken],
+  entities: [User, Category, Product, CartItem, WishlistItem, Order, OrderItem, Review, RefreshToken, OtpCode],
 });

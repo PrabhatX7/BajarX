@@ -33,13 +33,12 @@ export const clearTokens = (res) => {
     res.clearCookie("accessToken", cookieOptions());
     res.clearCookie("refreshToken", { ...cookieOptions(), path: "/api/auth" });
 };
-// Temporary cookie used between login step 1 and step 2
+// Temporary cookie used between "password OK" and "code OK"
+const TWO_FACTOR_COOKIE = "twoFactorToken";
 const twoFactorSecret = () => `${process.env.JWT_SECRET}:2fa`;
-export const issueTwoFactorToken = (res, userId) => {
-    const token = jwt.sign({ id: userId }, twoFactorSecret(), {
-        expiresIn: "5m",
-    });
-    res.cookie("twoFactorToken", token, {
+export const issueTwoFactorToken = (res, otpId) => {
+    const token = jwt.sign({ otpId }, twoFactorSecret(), { expiresIn: "5m" });
+    res.cookie(TWO_FACTOR_COOKIE, token, {
         ...cookieOptions(),
         path: "/api/auth",
         maxAge: 5 * 60 * 1000,
@@ -48,12 +47,12 @@ export const issueTwoFactorToken = (res, userId) => {
 export const verifyTwoFactorToken = (token) => {
     try {
         const decoded = jwt.verify(token, twoFactorSecret());
-        return decoded.id;
+        return typeof decoded.otpId === "number" ? decoded.otpId : null;
     }
     catch {
         return null;
     }
 };
 export const clearTwoFactorToken = (res) => {
-    res.clearCookie("twofactorToken", { ...cookieOptions(), path: "/api/auth" });
+    res.clearCookie(TWO_FACTOR_COOKIE, { ...cookieOptions(), path: "/api/auth" });
 };

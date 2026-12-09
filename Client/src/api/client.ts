@@ -8,8 +8,9 @@ export class ApiError extends Error {
 }
 
 const NO_REFRESH_PATHS = [
-  "/auth/admin/login",
-  "/auth/admin/verify-2fa",
+  "/auth/login",
+  "/auth/register",
+  "/auth/verify-2fa",
   "/auth/google",
   "/auth/refresh",
 ];
