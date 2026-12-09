@@ -14,6 +14,8 @@ export enum OrderStatus {
 export enum PaymentStatus {
   UNPAID = "unpaid",
   PAID = "paid",
+   PENDING = "pending",
+  CANCELLED = "cancelled",
   FAILED = "failed",
 }
 
@@ -51,5 +53,5 @@ export class Order {
   items! : Relation<OrderItem>[];
 
   @CreateDateColumn()
-  createdAT! : Date;
+  createdAt! : Date;
 }

@@ -27,15 +27,6 @@ export class User {
   @Column({ type: "enum", enum: UserRole, default: UserRole.CUSTOMER })
   role!: UserRole;
 
-  @Column({ type: "varchar", length: 64, nullable: true })
-  otpHash!: string | null;
-
-  @Column({ type: "datetime", nullable: true })
-  otpExpiresAt!: Date | null;
-
-  @Column({ type: "int", default: 0 })
-  otpAttempts!: number;
-
   @CreateDateColumn()
-  created!: Date;
+  createdAt!: Date;
 }

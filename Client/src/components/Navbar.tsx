@@ -33,6 +33,11 @@ export default function Navbar() {
               Admin
             </Link>
           )}
+          {user && (
+            <Link to="/orders" className="text-gray-800 hover:text-gold-dark">
+              My orders
+            </Link>
+          )}
 
           {!loading &&
             (user ? (
@@ -66,7 +71,7 @@ export default function Navbar() {
               </>
             ) : (
               <Link to="/login" className={blackButton}>
-                Login
+                Login / Sign up
               </Link>
             ))}
         </div>

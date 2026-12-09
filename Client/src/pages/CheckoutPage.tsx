@@ -26,11 +26,18 @@ export default function CheckoutPage() {
         method: "POST",
         body: JSON.stringify({ shippingAddress, phone }),
       });
-      navigate("/order-success", {
-        state: { id: order.id, totalAmount: order.totalAmount },
-        replace: true,
-      });
-      clearCart();
+
+      try {
+        const payment = await api<{ paymentUrl: string }>("/payments/stripe/initiate", {
+          method: "POST",
+          body: JSON.stringify({ orderId: order.id }),
+        });
+        window.location.href = payment.paymentUrl;
+      } catch {
+        // The order exists. If payment could not start, the customer can pay from the order page.
+        clearCart();
+        navigate(`/orders/${order.id}`, { replace: true });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not place the order");
       setPlacing(false);
@@ -85,7 +92,9 @@ export default function CheckoutPage() {
           <Button type="submit" disabled={placing}>
             {placing ? "Placing order..." : "Place order"}
           </Button>
-          <p className="text-xs text-gray-500">Online payment (Khalti or Stripe) is added on Day 4.</p>
+          <p className="text-xs text-gray-500">
+            You will pay on Stripe's secure page. Test card: 4242 4242 4242 4242, any future date, any CVC.
+          </p>
         </form>
 
         <aside className="h-fit rounded-2xl border border-gold/40 p-5">

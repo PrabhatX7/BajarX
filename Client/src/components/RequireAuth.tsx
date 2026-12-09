@@ -8,7 +8,7 @@ export default function RequireAuth() {
   if (loading) return <p className="text-gray-500">Loading...</p>;
 
   if (!user) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
 
   return <Outlet />;

@@ -21,10 +21,7 @@ let User = class User {
     googleId;
     password;
     role;
-    otpHash;
-    otpExpiresAt;
-    otpAttempts;
-    created;
+    createdAt;
 };
 __decorate([
     PrimaryGeneratedColumn(),
@@ -55,21 +52,9 @@ __decorate([
     __metadata("design:type", String)
 ], User.prototype, "role", void 0);
 __decorate([
-    Column({ type: "varchar", length: 64, nullable: true }),
-    __metadata("design:type", Object)
-], User.prototype, "otpHash", void 0);
-__decorate([
-    Column({ type: "datetime", nullable: true }),
-    __metadata("design:type", Object)
-], User.prototype, "otpExpiresAt", void 0);
-__decorate([
-    Column({ type: "int", default: 0 }),
-    __metadata("design:type", Number)
-], User.prototype, "otpAttempts", void 0);
-__decorate([
     CreateDateColumn(),
     __metadata("design:type", Date)
-], User.prototype, "created", void 0);
+], User.prototype, "createdAt", void 0);
 User = __decorate([
     Entity("users")
 ], User);
