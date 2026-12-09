@@ -6,9 +6,7 @@ const ACCESS_MAX_AGE = 15 * 60 * 1000; // 15 minutes
 const REFRESH_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
 const cookieOptions = () => ({
     httpOnly: true,
-    sameSite: process.env.NODE_ENV === "production"
-        ? "none"
-        : "lax",
+    sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
 });
 export const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");

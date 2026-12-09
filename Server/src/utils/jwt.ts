@@ -16,9 +16,7 @@ const REFRESH_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 const cookieOptions = () => ({
   httpOnly: true,
-  sameSite: process.env.NODE_ENV === "production"
-    ? ("none" as const)
-    : ("lax" as const),
+  sameSite: "lax" as const,
   secure: process.env.NODE_ENV === "production",
 });
 
