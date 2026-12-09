@@ -1,9 +1,18 @@
+import { Not } from "typeorm";
 import type { EntityManager } from "typeorm";
 import { Order, OrderStatus } from "../entities/Order.js";
 import { OrderItem } from "../entities/OrderItem.js";
 import { Product } from "../entities/Product.js";
 
 export const cancelOrder = async (manager: EntityManager, orderId: number) => {
+  // Cancel first, in one atomic step. If it was already cancelled, do nothing (no double stock restore).
+  const claimed = await manager.update(
+    Order,
+    { id: orderId, status: Not(OrderStatus.CANCELLED) },
+    { status: OrderStatus.CANCELLED }
+  );
+  if (!claimed.affected) return;
+
   const items = await manager.find(OrderItem, {
     where: { order: { id: orderId } },
     relations: { product: true },
@@ -20,6 +29,4 @@ export const cancelOrder = async (manager: EntityManager, orderId: number) => {
         .execute();
     }
   }
-
-  await manager.update(Order, { id: orderId }, { status: OrderStatus.CANCELLED });
 };

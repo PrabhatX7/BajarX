@@ -1,9 +1,11 @@
 import { Router } from "express";
 import { AppDataSource } from "../config/data-source.js";
-import { Order, OrderStatus } from "../entities/Order.js";
+import { Order, OrderStatus, PaymentStatus } from "../entities/Order.js";
 import { User, UserRole } from "../entities/User.js";
 import { requireAdmin, requireAuth } from "../middlewares/auth.js";
 import { cancelOrder } from "../utils/orders.js";
+import { Review } from "../entities/Review.js";
+import { Product } from "../entities/Product.js";
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -117,6 +119,135 @@ router.get("/customers", async (_req, res) => {
       totalSpent: Number(byUser.get(user.id)?.totalSpent ?? 0),
     }))
   );
+});
+
+router.get("/reviews", async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = 10;
+
+  const [reviews, total] = await AppDataSource.getRepository(Review).findAndCount({
+    relations: { user: true, product: true },
+    order: { id: "DESC" },
+    skip: (page - 1) * limit,
+    take: limit,
+  });
+
+  res.json({
+    reviews: reviews.map((review) => ({
+      id: review.id,
+      rating: review.rating,
+      comment: review.comment,
+      createdAt: review.createdAt,
+      user: safeUser(review.user),
+      product: { id: review.product.id, name: review.product.name },
+    })),
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+  });
+});
+
+router.delete("/reviews/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ message: "Invalid review id" });
+    return;
+  }
+  await AppDataSource.getRepository(Review).delete({ id });
+  res.json({ message: "Review deleted" });
+});
+
+router.get("/stats", async (_req, res) => {
+  const orderRepo = AppDataSource.getRepository(Order);
+  const countedOrders = {
+    paid: PaymentStatus.PAID,
+    cancelled: OrderStatus.CANCELLED,
+  };
+
+  // Money in: paid orders that were not cancelled
+  const revenueRow = await orderRepo
+    .createQueryBuilder("o")
+    .select("COALESCE(SUM(o.totalAmount), 0)", "revenue")
+    .addSelect("COUNT(*)", "paidOrders")
+    .where("o.paymentStatus = :paid AND o.status != :cancelled", countedOrders)
+    .getRawOne<{ revenue: string; paidOrders: string }>();
+
+  // How many orders in each status
+  const statusRows = await orderRepo
+    .createQueryBuilder("o")
+    .select("o.status", "status")
+    .addSelect("COUNT(*)", "count")
+    .groupBy("o.status")
+    .getRawMany<{ status: OrderStatus; count: string }>();
+
+  const ordersByStatus = Object.fromEntries(
+    Object.values(OrderStatus).map((status) => [
+      status,
+      Number(statusRows.find((row) => row.status === status)?.count ?? 0),
+    ])
+  );
+  const totalOrders = Object.values(ordersByStatus).reduce((sum, n) => sum + n, 0);
+
+  // Sales per day for the last 7 days (days with no sales show 0)
+  const since = new Date();
+  since.setHours(0, 0, 0, 0);
+  since.setDate(since.getDate() - 6);
+
+  const dailyRows = await orderRepo
+    .createQueryBuilder("o")
+    .select("DATE_FORMAT(o.createdAt, '%Y-%m-%d')", "day")
+    .addSelect("SUM(o.totalAmount)", "total")
+    .where("o.paymentStatus = :paid AND o.status != :cancelled AND o.createdAt >= :since", {
+      ...countedOrders,
+      since,
+    })
+    .groupBy("day")
+    .getRawMany<{ day: string; total: string }>();
+
+  const totalsByDay = new Map(dailyRows.map((row) => [row.day, Number(row.total)]));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const dailySales = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(since);
+    date.setDate(since.getDate() + i);
+    const key = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    return { date: key, total: totalsByDay.get(key) ?? 0 };
+  });
+
+  const productRepo = AppDataSource.getRepository(Product);
+  const customers = await AppDataSource.getRepository(User).count({
+    where: { role: UserRole.CUSTOMER },
+  });
+  const products = await productRepo.count();
+  const lowStock = await productRepo
+    .createQueryBuilder("p")
+    .where("p.stock <= :limit", { limit: 5 })
+    .getCount();
+
+  const recent = await orderRepo.find({
+    relations: { user: true },
+    order: { id: "DESC" },
+    take: 5,
+  });
+
+  res.json({
+    revenue: Number(revenueRow?.revenue ?? 0),
+    paidOrders: Number(revenueRow?.paidOrders ?? 0),
+    totalOrders,
+    ordersByStatus,
+    customers,
+    products,
+    lowStock,
+    dailySales,
+    recentOrders: recent.map((order) => ({
+      id: order.id,
+      totalAmount: order.totalAmount,
+      status: order.status,
+      paymentStatus: order.paymentStatus,
+      createdAt: order.createdAt,
+      user: safeUser(order.user),
+    })),
+  });
 });
 
 export default router;

@@ -103,3 +103,58 @@ export interface Customer {
   orderCount: number;
   totalSpent: number;
 }
+
+export interface ReviewItem {
+  id: number;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  user: { name: string; avatar: string | null };
+}
+
+export interface ReviewList {
+  average: number;
+  count: number;
+  reviews: ReviewItem[];
+}
+
+export interface MyReviewStatus {
+  canReview: boolean;
+  myReview: { id: number; rating: number; comment: string | null } | null;
+}
+
+export interface AdminReview {
+  id: number;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  user: OrderUser | null;
+  product: { id: number; name: string };
+}
+
+export interface AdminReviewList {
+  reviews: AdminReview[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface AdminStats {
+  revenue: number;
+  paidOrders: number;
+  totalOrders: number;
+  ordersByStatus: Record<OrderStatus, number>;
+  customers: number;
+  products: number;
+  lowStock: number;
+  dailySales: { date: string; total: number }[];
+  recentOrders: {
+    id: number;
+    totalAmount: number;
+    status: OrderStatus;
+    paymentStatus: PaymentStatus;
+    createdAt: string;
+    user: OrderUser | null;
+  }[];
+}
