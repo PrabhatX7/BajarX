@@ -26,6 +26,9 @@ const parseProductBody = (body) => {
     if (!Number.isInteger(stock) || stock < 0) {
         return { error: "Stock must be a whole number, 0 or more" };
     }
+    if (imageUrl && !/^https:\/\//i.test(imageUrl)) {
+        return { error: "Image URL must start with https://" };
+    }
     if (categoryId !== null && !Number.isInteger(categoryId)) {
         return { error: "Invalid category" };
     }

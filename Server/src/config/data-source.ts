@@ -19,6 +19,8 @@ export const AppDataSource = new DataSource({
   username: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  synchronize: true,
+  // synchronize edits the live tables to match the code: fine on your laptop, risky in production.
+  // In production, set DB_SYNC=true for the very first start (to create tables), then remove it.
+  synchronize: process.env.NODE_ENV !== "production" || process.env.DB_SYNC === "true",
   entities: [User, Category, Product, CartItem, WishlistItem, Order, OrderItem, Review, RefreshToken, OtpCode],
 });

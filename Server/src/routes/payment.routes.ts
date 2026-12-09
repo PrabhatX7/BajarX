@@ -97,6 +97,25 @@ router.post("/stripe/verify", async (req, res) => {
       session.currency === currency() &&
       session.client_reference_id === String(order.id);
 
+    if (isPaid && order.status === OrderStatus.CANCELLED) {
+      // Paid after the order was cancelled (its stock is already back on the shelf): refund it
+      try {
+        const paymentIntent =
+          typeof session.payment_intent === "string"
+            ? session.payment_intent
+            : session.payment_intent?.id;
+        if (paymentIntent) {
+          await getStripe().refunds.create({ payment_intent: paymentIntent });
+        }
+      } catch (err) {
+        console.error("Refund failed, refund order", order.id, "by hand in Stripe:", err);
+      }
+      res
+        .status(409)
+        .json({ message: "This order was cancelled, so your payment is being refunded." });
+      return;
+    }
+
     if (isPaid) {
       order.paymentStatus = PaymentStatus.PAID;
       await repo.save(order);

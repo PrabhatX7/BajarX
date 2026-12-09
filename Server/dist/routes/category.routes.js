@@ -63,7 +63,8 @@ router.put("/:id", requireAuth, requireAdmin, async (req, res) => {
 router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) {
-        res.status(400).json;
+        res.status(400).json({ message: "Invalid category id" });
+        return;
     }
     const repo = AppDataSource.getRepository(Category);
     const category = await repo.findOneBy({ id });

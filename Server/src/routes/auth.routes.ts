@@ -21,6 +21,7 @@ import { verifyGoogleToken } from "../utils/google.js";
 
 const router = Router();
 
+const OTP_COOLDOWN_MS = 30 * 1000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // What the browser is allowed to know about a user (never the password)
@@ -44,6 +45,13 @@ const startTwoFactor = async (
   }
 ): Promise<boolean> => {
   const repo = AppDataSource.getRepository(OtpCode);
+
+  // Cool-down: stops people from spamming someone's inbox (and using up the daily email quota)
+  const recent = await repo.findOne({ where: { email: data.email }, order: { id: "DESC" } });
+  if (recent && Date.now() - recent.createdAt.getTime() < OTP_COOLDOWN_MS) {
+    res.status(429).json({ message: "Please wait 30 seconds before asking for another code" });
+    return false;
+  }
 
   // Only one live code per email: a new request replaces the old code
   await repo.delete({ email: data.email });

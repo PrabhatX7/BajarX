@@ -1,4 +1,4 @@
-import { Navigate, Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import RequireAdmin from "./components/RequireAdmin";
 import RequireAuth from "./components/RequireAuth";
@@ -20,6 +20,8 @@ import AdminProductFormPage from "./pages/admin/AdminProductFormPage";
 import AdminOrdersPage from "./pages/admin/AdminOrderPage";
 import AdminOrderDetailPage from "./pages/admin/AdminOrderDetailPage";
 import AdminCustomersPage from "./pages/admin/AdminCustomerPage";
+import AdminReviewsPage from "./pages/admin/AdminReviewsPage";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 
 export default function App() {
   return (
@@ -45,7 +47,6 @@ export default function App() {
           {/* Admin only */}
           <Route element={<RequireAdmin />}>
             <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<Navigate to="products" replace />} />
               <Route path="products" element={<AdminProductsPage />} />
               <Route path="products/new" element={<AdminProductFormPage />} />
               <Route path="products/:id/edit" element={<AdminProductFormPage />} />
@@ -53,6 +54,8 @@ export default function App() {
               <Route path="orders" element={<AdminOrdersPage />} />
               <Route path="orders/:id" element={<AdminOrderDetailPage />} />
               <Route path="customers" element={<AdminCustomersPage />} />
+              <Route path="reviews" element={<AdminReviewsPage />} />
+              <Route index element={<AdminDashboardPage />} />
             </Route>
           </Route>
 

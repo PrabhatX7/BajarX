@@ -1,10 +1,12 @@
 import { Router } from "express";
+import { Not } from "typeorm";
 import { AppDataSource } from "../config/data-source.js";
 import { CartItem } from "../entities/CartItem.js";
-import { Order, OrderStatus } from "../entities/Order.js";
+import { Order, OrderStatus, PaymentStatus } from "../entities/Order.js";
 import { OrderItem } from "../entities/OrderItem.js";
 import { Product } from "../entities/Product.js";
 import { requireAuth } from "../middlewares/auth.js";
+import { getStripe } from "../utils/stripe.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -99,7 +101,7 @@ router.post("/", async (req, res) => {
 router.get("/", async (req, res) => {
   const orders = await AppDataSource.getRepository(Order).find({
     where: { user: { id: req.user!.id } },
-    relations: { items: true },
+    relations: { items: { product: true } },
     order: { id: "DESC" },
   });
   res.json(orders);
@@ -115,7 +117,7 @@ router.get("/:id", async (req, res) => {
 
   const order = await AppDataSource.getRepository(Order).findOne({
     where: { id, user: { id: req.user!.id } },
-    relations: { items: true },
+    relations: { items: { product: true } },
   });
   if (!order) {
     res.status(404).json({ message: "Order not found" });
@@ -133,13 +135,43 @@ router.post("/:id/cancel", async (req, res) => {
   }
 
   try {
+    // If a Stripe checkout was started, make sure it can't be paid after we cancel
+    const existing = await AppDataSource.getRepository(Order).findOneBy({
+      id,
+      user: { id: req.user!.id },
+    });
+    if (existing?.paymentMethod === "stripe" && existing.paymentRef) {
+      try {
+        const stripe = getStripe();
+        const session = await stripe.checkout.sessions.retrieve(existing.paymentRef);
+        if (session.payment_status === "paid") {
+          throw new OrderError("Your payment went through. Please open the order to confirm it.");
+        }
+        if (session.status === "open") {
+          await stripe.checkout.sessions.expire(existing.paymentRef);
+        }
+      } catch (err) {
+        if (err instanceof OrderError) throw err;
+        console.error("Stripe cancel check failed:", err);
+        throw new OrderError("Could not cancel right now. Please try again.", 502);
+      }
+    }
+
     await AppDataSource.transaction(async (manager) => {
       const order = await manager.findOne(Order, {
         where: { id, user: { id: req.user!.id } },
         relations: { items: { product: true } },
       });
       if (!order) throw new OrderError("Order not found", 404);
-      if (order.status !== OrderStatus.PENDING || order.paymentStatus === "paid") {
+
+      // One atomic step: only the request that really flips pending -> cancelled gets stock back.
+      // (Two quick clicks can no longer give the stock back twice.)
+      const claimed = await manager.update(
+        Order,
+        { id: order.id, status: OrderStatus.PENDING, paymentStatus: Not(PaymentStatus.PAID) },
+        { status: OrderStatus.CANCELLED }
+      );
+      if (!claimed.affected) {
         throw new OrderError("This order can no longer be cancelled");
       }
 
@@ -148,7 +180,6 @@ router.post("/:id/cancel", async (req, res) => {
           await manager.increment(Product, { id: item.product.id }, "stock", item.quantity);
         }
       }
-      await manager.update(Order, { id: order.id }, { status: OrderStatus.CANCELLED });
     });
     res.json({ message: "Order cancelled" });
   } catch (err) {
