@@ -18,12 +18,12 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-10 border-b border-gold/40 bg-white">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2">
+      <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-2">
         <Link to="/">
-          <img src="/logo.png" alt="BajarX" className="h-10 w-auto" />
+          <img src="/logo.png" alt="BajarX" className="h-8 w-auto sm:h-10" />
         </Link>
 
-        <div className="flex items-center gap-5 text-sm">
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-sm sm:gap-5">
           <Link to="/products" className="text-gray-800 hover:text-gold-dark">
             Products
           </Link>
@@ -31,6 +31,12 @@ export default function Navbar() {
           {user?.role === "admin" && (
             <Link to="/admin" className="text-gray-800 hover:text-gold-dark">
               Admin
+            </Link>
+          )}
+
+          {user && (
+            <Link to="/orders" className="text-gray-800 hover:text-gold-dark">
+              My orders
             </Link>
           )}
 
@@ -58,7 +64,9 @@ export default function Navbar() {
                   )}
                 </Link>
 
-                <span className="text-gray-600">Hi, {user.name.split(" ")[0]}</span>
+                <span className="hidden text-gray-600 sm:inline">
+                  Hi, {user.name.split(" ")[0]}
+                </span>
 
                 <button onClick={handleLogout} className={blackButton}>
                   Logout
@@ -66,7 +74,7 @@ export default function Navbar() {
               </>
             ) : (
               <Link to="/login" className={blackButton}>
-                Login
+                Login / Sign up
               </Link>
             ))}
         </div>

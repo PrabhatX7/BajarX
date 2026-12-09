@@ -6,3 +6,50 @@
   --color-gold-dark: #d99a1e;
   --shadow-glow: 0 6px 20px rgba(245, 185, 66, 0.35);
 }
+
+/* ---------- Gold glow styles (used by the home page) ---------- */
+@theme {
+  --color-gold-light: #ffe29a;
+}
+
+.bg-gold-gradient {
+  background-image: linear-gradient(135deg, #ffe29a 0%, #f5b942 45%, #d99a1e 100%);
+}
+
+.text-gold-gradient {
+  background-image: linear-gradient(135deg, #ffe29a 0%, #f5b942 50%, #d99a1e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* A card with a gold spotlight that follows the mouse */
+.glow-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(245, 185, 66, 0.3),
+    transparent 70%
+  );
+}
+
+.glow-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(245, 185, 66, 0.3);
+}
+
+.glow-card:hover::before {
+  opacity: 1;
+}

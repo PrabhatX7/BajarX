@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Heart, ImageOff, ShoppingCart } from "lucide-react";
 import { api, ApiError } from "../api/client";
 import Button from "../components/Button";
+import ReviewsSection from "../components/ReviewsSection";
 import { useAuth } from "../context/AuthContext";
 import { useShop } from "../context/ShopContext";
 import type { Product } from "../types";
@@ -155,6 +156,10 @@ export default function ProductDetailPage() {
             </p>
           )}
         </div>
+      </div>
+
+      <div className="mt-12 border-t border-gold/40 pt-8">
+        <ReviewsSection productId={product.id} />
       </div>
     </div>
   );
