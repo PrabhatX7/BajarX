@@ -28,10 +28,12 @@ router.post("/", async (req, res) => {
 
   try {
     const order = await AppDataSource.transaction(async (manager) => {
-      const cartItems = await manager.find(CartItem, {
-        where: { user: { id: user.id } },
-        relations: { product: true },
-      });
+     const cartItems: CartItem[] = await manager
+  .getRepository(CartItem)
+  .find({
+    where: { user: { id: user.id } },
+    relations: { product: true },
+  }); 
       if (cartItems.length === 0) {
         throw new CheckoutError("Your cart is empty");
       }
